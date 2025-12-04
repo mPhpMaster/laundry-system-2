@@ -28,45 +28,45 @@ interface OrdersTableProps {
 }
 
 export function OrdersTable({ orders, onViewOrder, onUpdateStatus }: OrdersTableProps) {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   
   return (
-    <div className="rounded-md border">
+    <div className="rounded-md border" dir={isRTL ? "rtl" : "ltr"}>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.orderId}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.customer}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.services}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.amount}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.status}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.paymentStatus}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.deliveryDate}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide text-end">{t.common.actions}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.orderId}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.customer}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.services}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.common.amount}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.common.status}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.paymentStatus}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.deliveryDate}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-left' : 'text-right'}`}>{t.common.actions}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {orders.map((order) => (
             <TableRow key={order.id} className="hover-elevate" data-testid={`row-order-${order.id}`}>
-              <TableCell className="font-medium" data-testid={`text-order-id-${order.id}`}>
-                #{order.id}
+              <TableCell className={`font-medium ${isRTL ? 'text-right' : 'text-left'}`} data-testid={`text-order-id-${order.id}`}>
+                <span dir="ltr">#{order.id}</span>
               </TableCell>
-              <TableCell>{order.customerName}</TableCell>
-              <TableCell>
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>{order.customerName}</TableCell>
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
                 <span className="text-sm text-muted-foreground">
                   {order.services.join(", ")}
                 </span>
               </TableCell>
-              <TableCell className="font-medium">${order.totalAmount.toFixed(2)}</TableCell>
-              <TableCell>
+              <TableCell className={`font-medium ${isRTL ? 'text-right' : 'text-left'}`} dir="ltr">${order.totalAmount.toFixed(2)}</TableCell>
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
                 <StatusBadge status={order.status} type="order" />
               </TableCell>
-              <TableCell>
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
                 <StatusBadge status={order.paymentStatus} type="payment" />
               </TableCell>
-              <TableCell className="text-muted-foreground">{order.deliveryDate}</TableCell>
-              <TableCell className="text-end">
-                <div className="flex items-center justify-end gap-1">
+              <TableCell className={`text-muted-foreground ${isRTL ? 'text-right' : 'text-left'}`}>{order.deliveryDate}</TableCell>
+              <TableCell className={isRTL ? 'text-left' : 'text-right'}>
+                <div className={`flex items-center gap-1 ${isRTL ? 'justify-start flex-row-reverse' : 'justify-end'}`}>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -81,7 +81,7 @@ export function OrdersTable({ orders, onViewOrder, onUpdateStatus }: OrdersTable
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent align={isRTL ? "start" : "end"}>
                       <DropdownMenuItem onClick={() => onUpdateStatus?.(order.id, "in_progress")}>
                         {t.orders.markInProgress}
                       </DropdownMenuItem>

@@ -79,7 +79,7 @@ const mockOrderDetail = {
 };
 
 export default function Orders() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [createOrderOpen, setCreateOrderOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -106,26 +106,26 @@ export default function Orders() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
+      <div className={`flex items-center justify-between gap-4 flex-wrap ${isRTL ? 'flex-row-reverse' : ''}`}>
+        <div className={isRTL ? 'text-right' : 'text-left'}>
           <h1 className="text-2xl font-semibold">{t.orders.title}</h1>
           <p className="text-muted-foreground">{t.orders.subtitle}</p>
         </div>
         <CreateOrderDialog open={createOrderOpen} onOpenChange={setCreateOrderOpen} />
       </div>
 
-      <div className="flex items-center gap-4 flex-wrap">
+      <div className={`flex items-center gap-4 flex-wrap ${isRTL ? 'flex-row-reverse' : ''}`}>
         <div className="relative flex-1 min-w-[250px] max-w-md">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className={`absolute top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground ${isRTL ? 'right-3' : 'left-3'}`} />
           <Input
             placeholder={t.orders.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="ps-10"
+            className={isRTL ? 'pr-10' : 'pl-10'}
             data-testid="input-search-orders"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
           <Filter className="h-4 w-4 text-muted-foreground" />
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[160px]" data-testid="select-status-filter">

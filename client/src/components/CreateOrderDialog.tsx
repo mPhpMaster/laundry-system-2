@@ -40,7 +40,7 @@ const mockCustomers = [
 ];
 
 export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderDialogProps) {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const [selectedCustomer, setSelectedCustomer] = useState("");
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [isNewCustomer, setIsNewCustomer] = useState(false);
@@ -89,7 +89,7 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button data-testid="button-create-order">
-          <Plus className="h-4 w-4 me-2" />
+          <Plus className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
           {t.orders.newOrder}
         </Button>
       </DialogTrigger>
@@ -99,7 +99,7 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
         </DialogHeader>
         <div className="space-y-6 py-4">
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">{t.orders.customerInfo}</h3>
+            <h3 className={`text-sm font-semibold ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.customerInfo}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="customer">{t.orders.selectCustomer}</Label>
@@ -124,6 +124,7 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   data-testid="input-phone"
+                  dir="ltr"
                 />
               </div>
             </div>
@@ -142,32 +143,32 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">{t.orders.selectServices}</h3>
+            <h3 className={`text-sm font-semibold ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.selectServices}</h3>
             <div className="grid grid-cols-2 gap-3">
               {availableServices.map((service) => (
                 <div
                   key={service.id}
                   className={`flex items-center justify-between p-4 rounded-lg border cursor-pointer hover-elevate ${
                     selectedServices.includes(service.id) ? "border-primary bg-primary/5" : ""
-                  }`}
+                  } ${isRTL ? 'flex-row-reverse' : ''}`}
                   onClick={() => handleServiceToggle(service.id)}
                   data-testid={`checkbox-service-${service.id}`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <Checkbox
                       checked={selectedServices.includes(service.id)}
                       onCheckedChange={() => handleServiceToggle(service.id)}
                     />
                     <span className="font-medium">{service.name}</span>
                   </div>
-                  <span className="text-muted-foreground">${service.price}</span>
+                  <span className="text-muted-foreground" dir="ltr">${service.price}</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">{t.orders.schedule}</h3>
+            <h3 className={`text-sm font-semibold ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.schedule}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="pickupDate">{t.orders.pickupDate}</Label>
@@ -203,14 +204,14 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
             />
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t">
-            <div>
+          <div className={`flex items-center justify-between pt-4 border-t ${isRTL ? 'flex-row-reverse' : ''}`}>
+            <div className={isRTL ? 'text-right' : 'text-left'}>
               <p className="text-sm text-muted-foreground">{t.orders.estimatedTotal}</p>
-              <p className="text-2xl font-bold" data-testid="text-order-total">
+              <p className="text-2xl font-bold" data-testid="text-order-total" dir="ltr">
                 ${calculateTotal().toFixed(2)}
               </p>
             </div>
-            <div className="flex gap-3">
+            <div className={`flex gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
               <Button variant="outline" onClick={() => onOpenChange?.(false)} data-testid="button-cancel-order">
                 {t.common.cancel}
               </Button>

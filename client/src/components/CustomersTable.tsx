@@ -29,26 +29,26 @@ function getInitials(name: string): string {
 }
 
 export function CustomersTable({ customers, onViewCustomer }: CustomersTableProps) {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   
   return (
-    <div className="rounded-md border">
+    <div className="rounded-md border" dir={isRTL ? "rtl" : "ltr"}>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.customer}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.phone}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.customers.totalOrders}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.customers.totalSpent}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.customers.lastVisit}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide text-end">{t.common.actions}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.orders.customer}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.common.phone}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.customers.totalOrders}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.customers.totalSpent}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.customers.lastVisit}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-left' : 'text-right'}`}>{t.common.actions}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {customers.map((customer) => (
             <TableRow key={customer.id} className="hover-elevate" data-testid={`row-customer-${customer.id}`}>
-              <TableCell>
-                <div className="flex items-center gap-3">
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
+                <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                   <Avatar className="h-10 w-10">
                     <AvatarFallback className="bg-primary/10 text-primary font-medium">
                       {getInitials(customer.name)}
@@ -59,22 +59,22 @@ export function CustomersTable({ customers, onViewCustomer }: CustomersTableProp
                   </span>
                 </div>
               </TableCell>
-              <TableCell>
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className={`flex items-center gap-2 text-sm text-muted-foreground ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <Phone className="h-3 w-3" />
-                    {customer.phone}
+                    <span dir="ltr">{customer.phone}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className={`flex items-center gap-2 text-sm text-muted-foreground ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <Mail className="h-3 w-3" />
-                    {customer.email}
+                    <span dir="ltr">{customer.email}</span>
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="font-medium">{customer.totalOrders}</TableCell>
-              <TableCell className="font-medium">${customer.totalSpent.toFixed(2)}</TableCell>
-              <TableCell className="text-muted-foreground">{customer.lastVisit}</TableCell>
-              <TableCell className="text-end">
+              <TableCell className={`font-medium ${isRTL ? 'text-right' : 'text-left'}`}>{customer.totalOrders}</TableCell>
+              <TableCell className={`font-medium ${isRTL ? 'text-right' : 'text-left'}`} dir="ltr">${customer.totalSpent.toFixed(2)}</TableCell>
+              <TableCell className={`text-muted-foreground ${isRTL ? 'text-right' : 'text-left'}`}>{customer.lastVisit}</TableCell>
+              <TableCell className={isRTL ? 'text-left' : 'text-right'}>
                 <Button
                   variant="ghost"
                   size="icon"

@@ -45,7 +45,7 @@ const roleStyles: Record<StaffRole, string> = {
 };
 
 export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   
   const getRoleLabel = (role: StaffRole) => {
     const labels: Record<StaffRole, string> = {
@@ -57,23 +57,23 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
   };
 
   return (
-    <div className="rounded-md border">
+    <div className="rounded-md border" dir={isRTL ? "rtl" : "ltr"}>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.nav.staff}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.staff.role}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.status}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.staff.activeOrders}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.staff.completedToday}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide text-end">{t.common.actions}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.nav.staff}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.staff.role}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.common.status}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.staff.activeOrders}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-right' : 'text-left'}`}>{t.staff.completedToday}</TableHead>
+            <TableHead className={`text-xs font-semibold uppercase tracking-wide ${isRTL ? 'text-left' : 'text-right'}`}>{t.common.actions}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {staff.map((member) => (
             <TableRow key={member.id} className="hover-elevate" data-testid={`row-staff-${member.id}`}>
-              <TableCell>
-                <div className="flex items-center gap-3">
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
+                <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                   <div className="relative">
                     <Avatar className="h-10 w-10">
                       <AvatarFallback className="bg-primary/10 text-primary font-medium">
@@ -81,25 +81,25 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
                       </AvatarFallback>
                     </Avatar>
                     <span
-                      className={`absolute bottom-0 end-0 h-3 w-3 rounded-full border-2 border-background ${
-                        member.isOnline ? "bg-status-online" : "bg-status-offline"
+                      className={`absolute bottom-0 ${isRTL ? 'left-0' : 'right-0'} h-3 w-3 rounded-full border-2 border-background ${
+                        member.isOnline ? "bg-green-500" : "bg-gray-400"
                       }`}
                     />
                   </div>
-                  <div>
+                  <div className={isRTL ? 'text-right' : 'text-left'}>
                     <p className="font-medium" data-testid={`text-staff-name-${member.id}`}>
                       {member.name}
                     </p>
-                    <p className="text-sm text-muted-foreground">{member.email}</p>
+                    <p className="text-sm text-muted-foreground" dir="ltr">{member.email}</p>
                   </div>
                 </div>
               </TableCell>
-              <TableCell>
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
                 <Badge variant="secondary" className={roleStyles[member.role]}>
                   {getRoleLabel(member.role)}
                 </Badge>
               </TableCell>
-              <TableCell>
+              <TableCell className={isRTL ? 'text-right' : 'text-left'}>
                 <Badge variant="secondary" className={member.isOnline 
                   ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                   : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
@@ -107,10 +107,10 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
                   {member.isOnline ? t.common.online : t.common.offline}
                 </Badge>
               </TableCell>
-              <TableCell className="font-medium">{member.activeOrders}</TableCell>
-              <TableCell className="font-medium">{member.completedToday}</TableCell>
-              <TableCell className="text-end">
-                <div className="flex items-center justify-end gap-1">
+              <TableCell className={`font-medium ${isRTL ? 'text-right' : 'text-left'}`}>{member.activeOrders}</TableCell>
+              <TableCell className={`font-medium ${isRTL ? 'text-right' : 'text-left'}`}>{member.completedToday}</TableCell>
+              <TableCell className={isRTL ? 'text-left' : 'text-right'}>
+                <div className={`flex items-center gap-1 ${isRTL ? 'justify-start flex-row-reverse' : 'justify-end'}`}>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -125,7 +125,7 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent align={isRTL ? "start" : "end"}>
                       <DropdownMenuItem onClick={() => onEdit?.(member.id)}>
                         {t.staff.editStaff}
                       </DropdownMenuItem>

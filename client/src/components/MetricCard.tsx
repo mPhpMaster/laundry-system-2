@@ -20,7 +20,7 @@ export function MetricCard({ title, value, trend, icon: Icon, iconColor = "text-
     <Card className="hover-elevate" data-testid={`card-metric-${title.toLowerCase().replace(/\s+/g, '-')}`}>
       <CardContent className="p-6">
         <div className={`flex items-start justify-between gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
-          <div className="space-y-2">
+          <div className={`space-y-2 ${isRTL ? 'text-right' : 'text-left'}`}>
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
             <p className="text-3xl font-bold" data-testid={`text-metric-value-${title.toLowerCase().replace(/\s+/g, '-')}`}>
               {value}

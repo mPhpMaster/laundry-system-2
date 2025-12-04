@@ -32,7 +32,7 @@ import { useLanguage } from "@/lib/i18n";
 
 export function AppSidebar() {
   const [location] = useLocation();
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
 
   const mainNavItems = [
     { title: t.nav.dashboard, url: "/", icon: LayoutDashboard },
@@ -47,14 +47,14 @@ export function AppSidebar() {
   ];
 
   return (
-    <Sidebar>
+    <Sidebar side={isRTL ? "right" : "left"}>
       <SidebarHeader className="p-4">
         <Link href="/">
-          <div className="flex items-center gap-3 cursor-pointer" data-testid="link-home">
+          <div className={`flex items-center gap-3 cursor-pointer ${isRTL ? 'flex-row-reverse' : ''}`} data-testid="link-home">
             <div className="p-2 rounded-lg bg-primary">
               <Sparkles className="h-5 w-5 text-primary-foreground" />
             </div>
-            <div>
+            <div className={isRTL ? 'text-right' : 'text-left'}>
               <h1 className="font-semibold text-lg">{t.app.name}</h1>
               <p className="text-xs text-muted-foreground">{t.app.tagline}</p>
             </div>
@@ -64,7 +64,7 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>{t.nav.mainMenu}</SidebarGroupLabel>
+          <SidebarGroupLabel className={isRTL ? 'text-right' : 'text-left'}>{t.nav.mainMenu}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNavItems.map((item) => (
@@ -86,7 +86,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>{t.nav.system}</SidebarGroupLabel>
+          <SidebarGroupLabel className={isRTL ? 'text-right' : 'text-left'}>{t.nav.system}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {settingsNavItems.map((item) => (
@@ -111,29 +111,29 @@ export function AppSidebar() {
       <SidebarFooter className="p-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="w-full justify-start gap-3 h-auto p-2" data-testid="button-user-menu">
+            <Button variant="ghost" className={`w-full justify-start gap-3 h-auto p-2 ${isRTL ? 'flex-row-reverse' : ''}`} data-testid="button-user-menu">
               <Avatar className="h-8 w-8">
                 <AvatarFallback className="bg-primary/10 text-primary text-sm font-medium">
                   MA
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1 text-start">
+              <div className={`flex-1 ${isRTL ? 'text-right' : 'text-left'}`}>
                 <p className="text-sm font-medium">Mohammed Ahmed</p>
                 <p className="text-xs text-muted-foreground">{t.roles.admin}</p>
               </div>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuItem data-testid="menu-item-profile">
-              <UserCircle className="h-4 w-4 me-2" />
+          <DropdownMenuContent align={isRTL ? "end" : "start"} className="w-56">
+            <DropdownMenuItem data-testid="menu-item-profile" className={isRTL ? 'flex-row-reverse' : ''}>
+              <UserCircle className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
               {t.app.profile}
             </DropdownMenuItem>
-            <DropdownMenuItem data-testid="menu-item-settings">
-              <Settings className="h-4 w-4 me-2" />
+            <DropdownMenuItem data-testid="menu-item-settings" className={isRTL ? 'flex-row-reverse' : ''}>
+              <Settings className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
               {t.nav.settings}
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive" data-testid="menu-item-logout">
-              <LogOut className="h-4 w-4 me-2" />
+            <DropdownMenuItem className={`text-destructive ${isRTL ? 'flex-row-reverse' : ''}`} data-testid="menu-item-logout">
+              <LogOut className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
               {t.app.logout}
             </DropdownMenuItem>
           </DropdownMenuContent>

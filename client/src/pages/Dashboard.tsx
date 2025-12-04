@@ -97,7 +97,7 @@ const mockOrderDetail = {
 };
 
 export default function Dashboard() {
-  const { t } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [createOrderOpen, setCreateOrderOpen] = useState(false);
 
@@ -114,8 +114,8 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
+      <div className={`flex items-center justify-between gap-4 flex-wrap ${isRTL ? 'flex-row-reverse' : ''}`}>
+        <div className={isRTL ? 'text-right' : 'text-left'}>
           <h1 className="text-2xl font-semibold">{t.dashboard.title}</h1>
           <p className="text-muted-foreground">{t.dashboard.welcome}</p>
         </div>
@@ -162,7 +162,7 @@ export default function Dashboard() {
       </div>
 
       <div>
-        <h2 className="text-lg font-semibold mb-4">{t.dashboard.recentOrders}</h2>
+        <h2 className={`text-lg font-semibold mb-4 ${isRTL ? 'text-right' : 'text-left'}`}>{t.dashboard.recentOrders}</h2>
         <OrdersTable
           orders={mockOrders}
           onViewOrder={(id) => setSelectedOrderId(id)}

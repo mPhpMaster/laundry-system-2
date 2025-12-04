@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Search, Plus, Phone, Mail, ShoppingBag, DollarSign, ArrowLeft } from "lucide-react";
+import { Search, Plus, Phone, Mail, ShoppingBag, DollarSign, ArrowLeft, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
 // todo: remove mock functionality
@@ -83,12 +83,14 @@ export default function Customers() {
 
   const selectedCustomer = mockCustomers.find((c) => c.id === selectedCustomerId);
 
+  const BackIcon = isRTL ? ArrowRight : ArrowLeft;
+
   if (selectedCustomer) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-4">
+        <div className={`flex items-center gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
           <Button variant="ghost" size="icon" onClick={() => setSelectedCustomerId(null)} data-testid="button-back">
-            <ArrowLeft className={`h-5 w-5 ${isRTL ? 'rotate-180' : ''}`} />
+            <BackIcon className="h-5 w-5" />
           </Button>
           <h1 className="text-2xl font-semibold">{t.customers.customerDetails}</h1>
         </div>
@@ -109,13 +111,13 @@ export default function Customers() {
                   <p className="text-sm text-muted-foreground">{t.customers.customerSince} Nov 2024</p>
                 </div>
                 <div className="w-full space-y-3 pt-4 border-t">
-                  <div className="flex items-center gap-3">
+                  <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <Phone className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm">{selectedCustomer.phone}</span>
+                    <span className="text-sm" dir="ltr">{selectedCustomer.phone}</span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <Mail className="h-4 w-4 text-muted-foreground" />
-                    <span className="text-sm">{selectedCustomer.email}</span>
+                    <span className="text-sm" dir="ltr">{selectedCustomer.email}</span>
                   </div>
                 </div>
               </div>
@@ -126,11 +128,11 @@ export default function Customers() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Card>
                 <CardContent className="pt-6">
-                  <div className="flex items-center gap-4">
+                  <div className={`flex items-center gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <div className="p-3 rounded-lg bg-primary/10">
                       <ShoppingBag className="h-6 w-6 text-primary" />
                     </div>
-                    <div>
+                    <div className={isRTL ? 'text-right' : 'text-left'}>
                       <p className="text-sm text-muted-foreground">{t.customers.totalOrders}</p>
                       <p className="text-2xl font-bold">{selectedCustomer.totalOrders}</p>
                     </div>
@@ -139,13 +141,13 @@ export default function Customers() {
               </Card>
               <Card>
                 <CardContent className="pt-6">
-                  <div className="flex items-center gap-4">
+                  <div className={`flex items-center gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900">
                       <DollarSign className="h-6 w-6 text-green-600 dark:text-green-400" />
                     </div>
-                    <div>
+                    <div className={isRTL ? 'text-right' : 'text-left'}>
                       <p className="text-sm text-muted-foreground">{t.customers.totalSpent}</p>
-                      <p className="text-2xl font-bold">${selectedCustomer.totalSpent.toFixed(2)}</p>
+                      <p className="text-2xl font-bold" dir="ltr">${selectedCustomer.totalSpent.toFixed(2)}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -158,33 +160,33 @@ export default function Customers() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between py-3 border-b">
-                    <div>
-                      <p className="font-medium">{t.orders.orderId} #1001</p>
+                  <div className={`flex items-center justify-between py-3 border-b ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    <div className={isRTL ? 'text-right' : 'text-left'}>
+                      <p className="font-medium">{t.orders.orderId} <span dir="ltr">#1001</span></p>
                       <p className="text-sm text-muted-foreground">Wash & Fold, Ironing</p>
                     </div>
-                    <div className="text-end">
-                      <p className="font-medium">$45.00</p>
+                    <div className={isRTL ? 'text-left' : 'text-right'}>
+                      <p className="font-medium" dir="ltr">$45.00</p>
                       <p className="text-sm text-muted-foreground">Dec 3, 2024</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between py-3 border-b">
-                    <div>
-                      <p className="font-medium">{t.orders.orderId} #998</p>
+                  <div className={`flex items-center justify-between py-3 border-b ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    <div className={isRTL ? 'text-right' : 'text-left'}>
+                      <p className="font-medium">{t.orders.orderId} <span dir="ltr">#998</span></p>
                       <p className="text-sm text-muted-foreground">Dry Clean</p>
                     </div>
-                    <div className="text-end">
-                      <p className="font-medium">$85.00</p>
+                    <div className={isRTL ? 'text-left' : 'text-right'}>
+                      <p className="font-medium" dir="ltr">$85.00</p>
                       <p className="text-sm text-muted-foreground">Nov 28, 2024</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between py-3">
-                    <div>
-                      <p className="font-medium">{t.orders.orderId} #985</p>
+                  <div className={`flex items-center justify-between py-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    <div className={isRTL ? 'text-right' : 'text-left'}>
+                      <p className="font-medium">{t.orders.orderId} <span dir="ltr">#985</span></p>
                       <p className="text-sm text-muted-foreground">Wash & Fold</p>
                     </div>
-                    <div className="text-end">
-                      <p className="font-medium">$30.00</p>
+                    <div className={isRTL ? 'text-left' : 'text-right'}>
+                      <p className="font-medium" dir="ltr">$30.00</p>
                       <p className="text-sm text-muted-foreground">Nov 20, 2024</p>
                     </div>
                   </div>
@@ -199,15 +201,15 @@ export default function Customers() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
+      <div className={`flex items-center justify-between gap-4 flex-wrap ${isRTL ? 'flex-row-reverse' : ''}`}>
+        <div className={isRTL ? 'text-right' : 'text-left'}>
           <h1 className="text-2xl font-semibold">{t.customers.title}</h1>
           <p className="text-muted-foreground">{t.customers.subtitle}</p>
         </div>
         <Dialog open={addCustomerOpen} onOpenChange={setAddCustomerOpen}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-customer">
-              <Plus className="h-4 w-4 me-2" />
+              <Plus className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
               {t.customers.addCustomer}
             </Button>
           </DialogTrigger>
@@ -234,6 +236,7 @@ export default function Customers() {
                   value={newCustomer.phone}
                   onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
                   data-testid="input-customer-phone"
+                  dir="ltr"
                 />
               </div>
               <div className="space-y-2">
@@ -245,9 +248,10 @@ export default function Customers() {
                   value={newCustomer.email}
                   onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
                   data-testid="input-customer-email"
+                  dir="ltr"
                 />
               </div>
-              <div className="flex justify-end gap-3 pt-4">
+              <div className={`flex justify-end gap-3 pt-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
                 <Button variant="outline" onClick={() => setAddCustomerOpen(false)}>
                   {t.common.cancel}
                 </Button>
@@ -268,12 +272,12 @@ export default function Customers() {
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className={`absolute top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground ${isRTL ? 'right-3' : 'left-3'}`} />
         <Input
           placeholder={t.customers.searchPlaceholder}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="ps-10"
+          className={isRTL ? 'pr-10' : 'pl-10'}
           data-testid="input-search-customers"
         />
       </div>

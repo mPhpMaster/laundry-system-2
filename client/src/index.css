@@ -173,6 +173,64 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+
+  /* RTL Support */
+  html[dir="rtl"] {
+    direction: rtl;
+  }
+
+  html[dir="rtl"] body {
+    text-align: right;
+  }
+
+  /* RTL table alignment */
+  html[dir="rtl"] table {
+    direction: rtl;
+  }
+
+  html[dir="rtl"] th,
+  html[dir="rtl"] td {
+    text-align: right;
+  }
+
+  html[dir="rtl"] th:last-child,
+  html[dir="rtl"] td:last-child {
+    text-align: left;
+  }
+
+  /* RTL sidebar positioning */
+  html[dir="rtl"] [data-sidebar="sidebar"] {
+    border-right: none;
+    border-left: 1px solid hsl(var(--sidebar-border));
+  }
+
+  /* RTL icons that should flip */
+  html[dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
+  }
+
+  /* RTL margin/padding logical properties override */
+  html[dir="rtl"] .ms-2 { margin-left: 0; margin-right: 0.5rem; }
+  html[dir="rtl"] .ms-3 { margin-left: 0; margin-right: 0.75rem; }
+  html[dir="rtl"] .ms-4 { margin-left: 0; margin-right: 1rem; }
+  html[dir="rtl"] .me-2 { margin-right: 0; margin-left: 0.5rem; }
+  html[dir="rtl"] .me-3 { margin-right: 0; margin-left: 0.75rem; }
+  html[dir="rtl"] .me-4 { margin-right: 0; margin-left: 1rem; }
+  html[dir="rtl"] .ps-3 { padding-left: 0; padding-right: 0.75rem; }
+  html[dir="rtl"] .ps-10 { padding-left: 0; padding-right: 2.5rem; }
+  html[dir="rtl"] .pe-3 { padding-right: 0; padding-left: 0.75rem; }
+
+  /* RTL absolute positioning */
+  html[dir="rtl"] .start-3 { left: auto; right: 0.75rem; }
+  html[dir="rtl"] .end-0 { right: auto; left: 0; }
+
+  /* RTL text alignment */
+  html[dir="rtl"] .text-start { text-align: right; }
+  html[dir="rtl"] .text-end { text-align: left; }
+
+  /* RTL border radius */
+  html[dir="rtl"] .rounded-s { border-radius: 0 0.25rem 0.25rem 0; }
+  html[dir="rtl"] .rounded-e { border-radius: 0.25rem 0 0 0.25rem; }
 }
 
 /**

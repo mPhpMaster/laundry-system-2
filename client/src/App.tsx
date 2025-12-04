@@ -40,11 +40,11 @@ function AppLayout() {
 
   return (
     <SidebarProvider style={style as React.CSSProperties}>
-      <div className={`flex h-screen w-full ${isRTL ? 'flex-row-reverse' : ''}`}>
+      <div className="flex h-screen w-full">
         <AppSidebar />
         <div className="flex flex-col flex-1 overflow-hidden">
           <header className={`flex items-center justify-between gap-4 p-4 border-b bg-background sticky top-0 z-50 ${isRTL ? 'flex-row-reverse' : ''}`}>
-            <SidebarTrigger data-testid="button-sidebar-toggle" className={isRTL ? 'rtl-flip' : ''} />
+            <SidebarTrigger data-testid="button-sidebar-toggle" />
             <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
               <LanguageSelector />
               <ThemeToggle />

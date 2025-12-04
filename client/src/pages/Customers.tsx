@@ -1,0 +1,291 @@
+import { useState } from "react";
+import { CustomersTable, Customer } from "@/components/CustomersTable";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Search, Plus, Phone, Mail, ShoppingBag, DollarSign, ArrowLeft } from "lucide-react";
+
+// todo: remove mock functionality
+const mockCustomers: Customer[] = [
+  {
+    id: "1",
+    name: "Ahmed Hassan",
+    phone: "+966 50 123 4567",
+    email: "ahmed@email.com",
+    totalOrders: 12,
+    totalSpent: 580.00,
+    lastVisit: "Dec 3, 2024",
+  },
+  {
+    id: "2",
+    name: "Sara Mohammed",
+    phone: "+966 55 987 6543",
+    email: "sara@email.com",
+    totalOrders: 8,
+    totalSpent: 425.50,
+    lastVisit: "Dec 2, 2024",
+  },
+  {
+    id: "3",
+    name: "Omar Ali",
+    phone: "+966 54 456 7890",
+    email: "omar@email.com",
+    totalOrders: 15,
+    totalSpent: 890.00,
+    lastVisit: "Dec 1, 2024",
+  },
+  {
+    id: "4",
+    name: "Fatima Khalid",
+    phone: "+966 56 321 0987",
+    email: "fatima@email.com",
+    totalOrders: 5,
+    totalSpent: 215.00,
+    lastVisit: "Nov 28, 2024",
+  },
+  {
+    id: "5",
+    name: "Layla Ibrahim",
+    phone: "+966 57 654 3210",
+    email: "layla@email.com",
+    totalOrders: 20,
+    totalSpent: 1250.00,
+    lastVisit: "Dec 3, 2024",
+  },
+];
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+export default function Customers() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+  const [addCustomerOpen, setAddCustomerOpen] = useState(false);
+  const [newCustomer, setNewCustomer] = useState({ name: "", phone: "", email: "" });
+
+  const filteredCustomers = mockCustomers.filter(
+    (customer) =>
+      customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      customer.phone.includes(searchQuery) ||
+      customer.email.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const selectedCustomer = mockCustomers.find((c) => c.id === selectedCustomerId);
+
+  if (selectedCustomer) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => setSelectedCustomerId(null)} data-testid="button-back">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <h1 className="text-2xl font-semibold">Customer Details</h1>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="lg:col-span-1">
+            <CardContent className="pt-6">
+              <div className="flex flex-col items-center text-center space-y-4">
+                <Avatar className="h-20 w-20">
+                  <AvatarFallback className="bg-primary/10 text-primary text-2xl font-semibold">
+                    {getInitials(selectedCustomer.name)}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h2 className="text-xl font-semibold" data-testid="text-customer-name">
+                    {selectedCustomer.name}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">Customer since Nov 2024</p>
+                </div>
+                <div className="w-full space-y-3 pt-4 border-t">
+                  <div className="flex items-center gap-3">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm">{selectedCustomer.phone}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm">{selectedCustomer.email}</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="lg:col-span-2 space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-primary/10">
+                      <ShoppingBag className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Total Orders</p>
+                      <p className="text-2xl font-bold">{selectedCustomer.totalOrders}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900">
+                      <DollarSign className="h-6 w-6 text-green-600 dark:text-green-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Total Spent</p>
+                      <p className="text-2xl font-bold">${selectedCustomer.totalSpent.toFixed(2)}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Order History</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between py-3 border-b">
+                    <div>
+                      <p className="font-medium">Order #1001</p>
+                      <p className="text-sm text-muted-foreground">Wash & Fold, Ironing</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium">$45.00</p>
+                      <p className="text-sm text-muted-foreground">Dec 3, 2024</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between py-3 border-b">
+                    <div>
+                      <p className="font-medium">Order #998</p>
+                      <p className="text-sm text-muted-foreground">Dry Clean</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium">$85.00</p>
+                      <p className="text-sm text-muted-foreground">Nov 28, 2024</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between py-3">
+                    <div>
+                      <p className="font-medium">Order #985</p>
+                      <p className="text-sm text-muted-foreground">Wash & Fold</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium">$30.00</p>
+                      <p className="text-sm text-muted-foreground">Nov 20, 2024</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-semibold">Customers</h1>
+          <p className="text-muted-foreground">Manage your customer database.</p>
+        </div>
+        <Dialog open={addCustomerOpen} onOpenChange={setAddCustomerOpen}>
+          <DialogTrigger asChild>
+            <Button data-testid="button-add-customer">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Customer
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Customer</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Full Name</Label>
+                <Input
+                  id="name"
+                  placeholder="Enter customer name"
+                  value={newCustomer.name}
+                  onChange={(e) => setNewCustomer({ ...newCustomer, name: e.target.value })}
+                  data-testid="input-customer-name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone Number</Label>
+                <Input
+                  id="phone"
+                  placeholder="+966 5X XXX XXXX"
+                  value={newCustomer.phone}
+                  onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
+                  data-testid="input-customer-phone"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="email@example.com"
+                  value={newCustomer.email}
+                  onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
+                  data-testid="input-customer-email"
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-4">
+                <Button variant="outline" onClick={() => setAddCustomerOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    console.log("Add customer:", newCustomer);
+                    setAddCustomerOpen(false);
+                    setNewCustomer({ name: "", phone: "", email: "" });
+                  }}
+                  data-testid="button-submit-customer"
+                >
+                  Add Customer
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search customers..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10"
+          data-testid="input-search-customers"
+        />
+      </div>
+
+      <CustomersTable
+        customers={filteredCustomers}
+        onViewCustomer={(id) => setSelectedCustomerId(id)}
+      />
+
+      {filteredCustomers.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">No customers found matching your search.</p>
+        </div>
+      )}
+    </div>
+  );
+}

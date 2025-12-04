@@ -43,12 +43,24 @@ function AppLayout() {
       <div className="flex h-screen w-full">
         <AppSidebar />
         <div className="flex flex-col flex-1 overflow-hidden">
-          <header className={`flex items-center justify-between gap-4 p-4 border-b bg-background sticky top-0 z-50 ${isRTL ? 'flex-row-reverse' : ''}`}>
-            <SidebarTrigger data-testid="button-sidebar-toggle" />
-            <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
-              <LanguageSelector />
-              <ThemeToggle />
-            </div>
+          <header className="flex items-center justify-between gap-4 p-4 border-b bg-background sticky top-0 z-50">
+            {isRTL ? (
+              <>
+                <div className="flex items-center gap-2">
+                  <LanguageSelector />
+                  <ThemeToggle />
+                </div>
+                <SidebarTrigger data-testid="button-sidebar-toggle" />
+              </>
+            ) : (
+              <>
+                <SidebarTrigger data-testid="button-sidebar-toggle" />
+                <div className="flex items-center gap-2">
+                  <LanguageSelector />
+                  <ThemeToggle />
+                </div>
+              </>
+            )}
           </header>
           <main className="flex-1 overflow-auto p-6">
             <Router />

@@ -14,6 +14,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   LayoutDashboard,
+  ShoppingCart,
   ShoppingBag,
   Users,
   Sparkles,
@@ -36,6 +37,7 @@ export function AppSidebar() {
 
   const mainNavItems = [
     { title: t.nav.dashboard, url: "/", icon: LayoutDashboard },
+    { title: t.nav.pos, url: "/pos", icon: ShoppingCart },
     { title: t.nav.orders, url: "/orders", icon: ShoppingBag },
     { title: t.nav.customers, url: "/customers", icon: Users },
     { title: t.nav.services, url: "/services", icon: Sparkles },

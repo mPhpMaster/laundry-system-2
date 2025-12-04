@@ -6,6 +6,7 @@ export interface Translations {
   // Navigation
   nav: {
     dashboard: string;
+    pos: string;
     orders: string;
     customers: string;
     services: string;
@@ -198,12 +199,42 @@ export interface Translations {
     profile: string;
     logout: string;
   };
+  // POS
+  pos: {
+    title: string;
+    subtitle: string;
+    searchCustomer: string;
+    walkInCustomer: string;
+    addItems: string;
+    orderSummary: string;
+    subtotal: string;
+    tax: string;
+    discount: string;
+    grandTotal: string;
+    checkout: string;
+    clearCart: string;
+    cash: string;
+    card: string;
+    paymentMethod: string;
+    completeOrder: string;
+    printReceipt: string;
+    newSale: string;
+    itemAdded: string;
+    orderCompleted: string;
+    selectService: string;
+    enterQuantity: string;
+    quickAdd: string;
+    recentCustomers: string;
+    noItemsInCart: string;
+    addItemsToStart: string;
+  };
 }
 
 const translations: Record<Language, Translations> = {
   en: {
     nav: {
       dashboard: "Dashboard",
+      pos: "POS",
       orders: "Orders",
       customers: "Customers",
       services: "Services",
@@ -385,10 +416,39 @@ const translations: Record<Language, Translations> = {
       profile: "Profile",
       logout: "Logout",
     },
+    pos: {
+      title: "Point of Sale",
+      subtitle: "Create orders quickly and efficiently",
+      searchCustomer: "Search customer...",
+      walkInCustomer: "Walk-in Customer",
+      addItems: "Add Items",
+      orderSummary: "Order Summary",
+      subtotal: "Subtotal",
+      tax: "Tax (15%)",
+      discount: "Discount",
+      grandTotal: "Grand Total",
+      checkout: "Checkout",
+      clearCart: "Clear Cart",
+      cash: "Cash",
+      card: "Card",
+      paymentMethod: "Payment Method",
+      completeOrder: "Complete Order",
+      printReceipt: "Print Receipt",
+      newSale: "New Sale",
+      itemAdded: "Item added to cart",
+      orderCompleted: "Order completed successfully!",
+      selectService: "Select a service",
+      enterQuantity: "Enter quantity",
+      quickAdd: "Quick Add",
+      recentCustomers: "Recent Customers",
+      noItemsInCart: "No items in cart",
+      addItemsToStart: "Add items to start an order",
+    },
   },
   ar: {
     nav: {
       dashboard: "لوحة التحكم",
+      pos: "نقطة البيع",
       orders: "الطلبات",
       customers: "العملاء",
       services: "الخدمات",
@@ -570,10 +630,39 @@ const translations: Record<Language, Translations> = {
       profile: "الملف الشخصي",
       logout: "تسجيل الخروج",
     },
+    pos: {
+      title: "نقطة البيع",
+      subtitle: "إنشاء الطلبات بسرعة وكفاءة",
+      searchCustomer: "البحث عن عميل...",
+      walkInCustomer: "عميل زائر",
+      addItems: "إضافة عناصر",
+      orderSummary: "ملخص الطلب",
+      subtotal: "المجموع الفرعي",
+      tax: "الضريبة (15%)",
+      discount: "الخصم",
+      grandTotal: "المجموع الكلي",
+      checkout: "الدفع",
+      clearCart: "مسح السلة",
+      cash: "نقداً",
+      card: "بطاقة",
+      paymentMethod: "طريقة الدفع",
+      completeOrder: "إتمام الطلب",
+      printReceipt: "طباعة الإيصال",
+      newSale: "عملية بيع جديدة",
+      itemAdded: "تمت إضافة العنصر للسلة",
+      orderCompleted: "تم إكمال الطلب بنجاح!",
+      selectService: "اختر خدمة",
+      enterQuantity: "أدخل الكمية",
+      quickAdd: "إضافة سريعة",
+      recentCustomers: "العملاء الأخيرين",
+      noItemsInCart: "لا توجد عناصر في السلة",
+      addItemsToStart: "أضف عناصر لبدء الطلب",
+    },
   },
   ur: {
     nav: {
       dashboard: "ڈیش بورڈ",
+      pos: "پوائنٹ آف سیل",
       orders: "آرڈرز",
       customers: "گاہک",
       services: "خدمات",
@@ -754,6 +843,34 @@ const translations: Record<Language, Translations> = {
       tagline: "انتظامی نظام",
       profile: "پروفائل",
       logout: "لاگ آؤٹ",
+    },
+    pos: {
+      title: "پوائنٹ آف سیل",
+      subtitle: "جلدی اور مؤثر طریقے سے آرڈر بنائیں",
+      searchCustomer: "گاہک تلاش کریں...",
+      walkInCustomer: "واک اِن گاہک",
+      addItems: "اشیاء شامل کریں",
+      orderSummary: "آرڈر کا خلاصہ",
+      subtotal: "ذیلی کل",
+      tax: "ٹیکس (15%)",
+      discount: "رعایت",
+      grandTotal: "کل رقم",
+      checkout: "چیک آؤٹ",
+      clearCart: "کارٹ صاف کریں",
+      cash: "نقد",
+      card: "کارڈ",
+      paymentMethod: "ادائیگی کا طریقہ",
+      completeOrder: "آرڈر مکمل کریں",
+      printReceipt: "رسید پرنٹ کریں",
+      newSale: "نئی فروخت",
+      itemAdded: "آئٹم کارٹ میں شامل ہو گئی",
+      orderCompleted: "آرڈر کامیابی سے مکمل!",
+      selectService: "خدمت منتخب کریں",
+      enterQuantity: "مقدار درج کریں",
+      quickAdd: "فوری اضافہ",
+      recentCustomers: "حالیہ گاہک",
+      noItemsInCart: "کارٹ میں کوئی آئٹم نہیں",
+      addItemsToStart: "آرڈر شروع کرنے کے لیے اشیاء شامل کریں",
     },
   },
 };

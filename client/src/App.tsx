@@ -10,6 +10,7 @@ import { LanguageSelector } from "@/components/LanguageSelector";
 import { LanguageProvider, useLanguage } from "@/lib/i18n";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
+import POS from "@/pages/POS";
 import Orders from "@/pages/Orders";
 import Customers from "@/pages/Customers";
 import Services from "@/pages/Services";
@@ -20,6 +21,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/pos" component={POS} />
       <Route path="/orders" component={Orders} />
       <Route path="/customers" component={Customers} />
       <Route path="/services" component={Services} />

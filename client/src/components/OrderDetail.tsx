@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge, OrderStatus, PaymentStatus } from "./StatusBadge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Phone, Mail, Calendar, Clock, DollarSign, ArrowLeft, Printer, CheckCircle } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 interface OrderDetailProps {
   order: {
@@ -32,15 +33,17 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-const statusSteps: { status: OrderStatus; label: string }[] = [
-  { status: "received", label: "Received" },
-  { status: "in_progress", label: "In Progress" },
-  { status: "ready", label: "Ready" },
-  { status: "delivered", label: "Delivered" },
-];
-
 export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: OrderDetailProps) {
+  const { t, isRTL } = useLanguage();
   const totalAmount = order.services.reduce((sum, s) => sum + s.price * s.quantity, 0);
+
+  const statusSteps: { status: OrderStatus; label: string }[] = [
+    { status: "received", label: t.orderStatus.received },
+    { status: "in_progress", label: t.orderStatus.inProgress },
+    { status: "ready", label: t.orderStatus.ready },
+    { status: "delivered", label: t.orderStatus.delivered },
+  ];
+
   const currentStatusIndex = statusSteps.findIndex((s) => s.status === order.status);
 
   return (
@@ -48,17 +51,17 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={onBack} data-testid="button-back">
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className={`h-5 w-5 ${isRTL ? 'rotate-180' : ''}`} />
           </Button>
           <div>
-            <h1 className="text-2xl font-semibold" data-testid="text-order-id">Order #{order.id}</h1>
-            <p className="text-sm text-muted-foreground">Created {order.createdAt}</p>
+            <h1 className="text-2xl font-semibold" data-testid="text-order-id">{t.orders.orderId} #{order.id}</h1>
+            <p className="text-sm text-muted-foreground">{order.createdAt}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={onPrintInvoice} data-testid="button-print-invoice">
-            <Printer className="h-4 w-4 mr-2" />
-            Print Invoice
+            <Printer className="h-4 w-4 me-2" />
+            {t.orders.printInvoice}
           </Button>
           {order.status !== "delivered" && (
             <Button
@@ -68,8 +71,8 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
               }}
               data-testid="button-next-status"
             >
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Mark as {statusSteps[currentStatusIndex + 1]?.label || "Complete"}
+              <CheckCircle className="h-4 w-4 me-2" />
+              {t.orders.markAs} {statusSteps[currentStatusIndex + 1]?.label || ""}
             </Button>
           )}
         </div>
@@ -79,10 +82,10 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Order Status</CardTitle>
+              <CardTitle className="text-lg">{t.common.status}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center justify-between">
+              <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
                 {statusSteps.map((step, index) => (
                   <div key={step.status} className="flex items-center">
                     <div className="flex flex-col items-center">
@@ -118,7 +121,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
-              <CardTitle className="text-lg">Services</CardTitle>
+              <CardTitle className="text-lg">{t.orders.services}</CardTitle>
               <StatusBadge status={order.paymentStatus} type="payment" />
             </CardHeader>
             <CardContent>
@@ -127,13 +130,13 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
                   <div key={index} className="flex items-center justify-between py-3 border-b last:border-0">
                     <div>
                       <p className="font-medium">{service.name}</p>
-                      <p className="text-sm text-muted-foreground">Qty: {service.quantity}</p>
+                      <p className="text-sm text-muted-foreground">{t.common.quantity}: {service.quantity}</p>
                     </div>
                     <p className="font-medium">${(service.price * service.quantity).toFixed(2)}</p>
                   </div>
                 ))}
                 <div className="flex items-center justify-between pt-4 border-t">
-                  <p className="text-lg font-semibold">Total</p>
+                  <p className="text-lg font-semibold">{t.common.total}</p>
                   <p className="text-lg font-bold" data-testid="text-order-total">${totalAmount.toFixed(2)}</p>
                 </div>
               </div>
@@ -143,7 +146,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
           {order.notes && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Notes</CardTitle>
+                <CardTitle className="text-lg">{t.common.notes}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">{order.notes}</p>
@@ -155,7 +158,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Customer</CardTitle>
+              <CardTitle className="text-lg">{t.orders.customer}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-3">
@@ -183,7 +186,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Schedule</CardTitle>
+              <CardTitle className="text-lg">{t.orders.schedule}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-3">
@@ -191,7 +194,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
                   <Calendar className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Pickup</p>
+                  <p className="text-sm text-muted-foreground">{t.orders.pickupDate}</p>
                   <p className="font-medium">{order.pickupDate}</p>
                 </div>
               </div>
@@ -200,7 +203,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
                   <Clock className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Delivery</p>
+                  <p className="text-sm text-muted-foreground">{t.orders.deliveryDate}</p>
                   <p className="font-medium">{order.deliveryDate}</p>
                 </div>
               </div>
@@ -209,7 +212,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Payment</CardTitle>
+              <CardTitle className="text-lg">{t.orders.paymentStatus}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-3">
@@ -217,7 +220,7 @@ export function OrderDetail({ order, onBack, onUpdateStatus, onPrintInvoice }: O
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Amount</p>
+                  <p className="text-sm text-muted-foreground">{t.common.amount}</p>
                   <p className="font-medium">${totalAmount.toFixed(2)}</p>
                 </div>
               </div>

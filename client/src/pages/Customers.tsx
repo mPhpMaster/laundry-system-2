@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Search, Plus, Phone, Mail, ShoppingBag, DollarSign, ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 // todo: remove mock functionality
 const mockCustomers: Customer[] = [
@@ -67,6 +68,7 @@ function getInitials(name: string): string {
 }
 
 export default function Customers() {
+  const { t, isRTL } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
@@ -86,9 +88,9 @@ export default function Customers() {
       <div className="space-y-6">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => setSelectedCustomerId(null)} data-testid="button-back">
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className={`h-5 w-5 ${isRTL ? 'rotate-180' : ''}`} />
           </Button>
-          <h1 className="text-2xl font-semibold">Customer Details</h1>
+          <h1 className="text-2xl font-semibold">{t.customers.customerDetails}</h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -104,7 +106,7 @@ export default function Customers() {
                   <h2 className="text-xl font-semibold" data-testid="text-customer-name">
                     {selectedCustomer.name}
                   </h2>
-                  <p className="text-sm text-muted-foreground">Customer since Nov 2024</p>
+                  <p className="text-sm text-muted-foreground">{t.customers.customerSince} Nov 2024</p>
                 </div>
                 <div className="w-full space-y-3 pt-4 border-t">
                   <div className="flex items-center gap-3">
@@ -129,7 +131,7 @@ export default function Customers() {
                       <ShoppingBag className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Total Orders</p>
+                      <p className="text-sm text-muted-foreground">{t.customers.totalOrders}</p>
                       <p className="text-2xl font-bold">{selectedCustomer.totalOrders}</p>
                     </div>
                   </div>
@@ -142,7 +144,7 @@ export default function Customers() {
                       <DollarSign className="h-6 w-6 text-green-600 dark:text-green-400" />
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Total Spent</p>
+                      <p className="text-sm text-muted-foreground">{t.customers.totalSpent}</p>
                       <p className="text-2xl font-bold">${selectedCustomer.totalSpent.toFixed(2)}</p>
                     </div>
                   </div>
@@ -152,36 +154,36 @@ export default function Customers() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Order History</CardTitle>
+                <CardTitle className="text-lg">{t.customers.orderHistory}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between py-3 border-b">
                     <div>
-                      <p className="font-medium">Order #1001</p>
+                      <p className="font-medium">{t.orders.orderId} #1001</p>
                       <p className="text-sm text-muted-foreground">Wash & Fold, Ironing</p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                       <p className="font-medium">$45.00</p>
                       <p className="text-sm text-muted-foreground">Dec 3, 2024</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between py-3 border-b">
                     <div>
-                      <p className="font-medium">Order #998</p>
+                      <p className="font-medium">{t.orders.orderId} #998</p>
                       <p className="text-sm text-muted-foreground">Dry Clean</p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                       <p className="font-medium">$85.00</p>
                       <p className="text-sm text-muted-foreground">Nov 28, 2024</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between py-3">
                     <div>
-                      <p className="font-medium">Order #985</p>
+                      <p className="font-medium">{t.orders.orderId} #985</p>
                       <p className="text-sm text-muted-foreground">Wash & Fold</p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                       <p className="font-medium">$30.00</p>
                       <p className="text-sm text-muted-foreground">Nov 20, 2024</p>
                     </div>
@@ -199,33 +201,33 @@ export default function Customers() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold">Customers</h1>
-          <p className="text-muted-foreground">Manage your customer database.</p>
+          <h1 className="text-2xl font-semibold">{t.customers.title}</h1>
+          <p className="text-muted-foreground">{t.customers.subtitle}</p>
         </div>
         <Dialog open={addCustomerOpen} onOpenChange={setAddCustomerOpen}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-customer">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Customer
+              <Plus className="h-4 w-4 me-2" />
+              {t.customers.addCustomer}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add New Customer</DialogTitle>
+              <DialogTitle>{t.customers.newCustomer}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name">{t.customers.fullName}</Label>
                 <Input
                   id="name"
-                  placeholder="Enter customer name"
+                  placeholder={t.customers.fullName}
                   value={newCustomer.name}
                   onChange={(e) => setNewCustomer({ ...newCustomer, name: e.target.value })}
                   data-testid="input-customer-name"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
+                <Label htmlFor="phone">{t.common.phone}</Label>
                 <Input
                   id="phone"
                   placeholder="+966 5X XXX XXXX"
@@ -235,7 +237,7 @@ export default function Customers() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email">{t.common.email}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -247,7 +249,7 @@ export default function Customers() {
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button variant="outline" onClick={() => setAddCustomerOpen(false)}>
-                  Cancel
+                  {t.common.cancel}
                 </Button>
                 <Button
                   onClick={() => {
@@ -257,7 +259,7 @@ export default function Customers() {
                   }}
                   data-testid="button-submit-customer"
                 >
-                  Add Customer
+                  {t.customers.addCustomer}
                 </Button>
               </div>
             </div>
@@ -266,12 +268,12 @@ export default function Customers() {
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search customers..."
+          placeholder={t.customers.searchPlaceholder}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10"
+          className="ps-10"
           data-testid="input-search-customers"
         />
       </div>
@@ -283,7 +285,7 @@ export default function Customers() {
 
       {filteredCustomers.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-muted-foreground">No customers found matching your search.</p>
+          <p className="text-muted-foreground">{t.customers.noCustomersFound}</p>
         </div>
       )}
     </div>

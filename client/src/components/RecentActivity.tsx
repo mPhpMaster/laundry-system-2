@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge, OrderStatus } from "./StatusBadge";
 import { Clock } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 interface Activity {
   id: string;
@@ -17,10 +18,12 @@ interface RecentActivityProps {
 }
 
 export function RecentActivity({ activities, onViewOrder }: RecentActivityProps) {
+  const { t } = useLanguage();
+  
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Recent Activity</CardTitle>
+        <CardTitle className="text-lg">{t.dashboard.recentActivity}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
@@ -36,7 +39,7 @@ export function RecentActivity({ activities, onViewOrder }: RecentActivityProps)
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium">Order #{activity.orderId}</span>
+                  <span className="font-medium">{t.orders.orderId} #{activity.orderId}</span>
                   <StatusBadge status={activity.status} type="order" />
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">

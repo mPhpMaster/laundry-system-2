@@ -6,6 +6,7 @@ import { RevenueChart } from "@/components/RevenueChart";
 import { CreateOrderDialog } from "@/components/CreateOrderDialog";
 import { OrderDetail } from "@/components/OrderDetail";
 import { ShoppingBag, DollarSign, Users, Clock } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 // todo: remove mock functionality
 const mockOrders: Order[] = [
@@ -96,6 +97,7 @@ const mockOrderDetail = {
 };
 
 export default function Dashboard() {
+  const { t } = useLanguage();
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [createOrderOpen, setCreateOrderOpen] = useState(false);
 
@@ -114,33 +116,33 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back! Here's your overview.</p>
+          <h1 className="text-2xl font-semibold">{t.dashboard.title}</h1>
+          <p className="text-muted-foreground">{t.dashboard.welcome}</p>
         </div>
         <CreateOrderDialog open={createOrderOpen} onOpenChange={setCreateOrderOpen} />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Today's Orders"
+          title={t.dashboard.todaysOrders}
           value={24}
           trend={{ value: 12, isPositive: true }}
           icon={ShoppingBag}
         />
         <MetricCard
-          title="Revenue"
+          title={t.dashboard.revenue}
           value="$1,250"
           trend={{ value: 8, isPositive: true }}
           icon={DollarSign}
         />
         <MetricCard
-          title="Active Customers"
+          title={t.dashboard.activeCustomers}
           value={156}
           trend={{ value: 5, isPositive: true }}
           icon={Users}
         />
         <MetricCard
-          title="Pending Items"
+          title={t.dashboard.pendingItems}
           value={18}
           trend={{ value: 3, isPositive: false }}
           icon={Clock}
@@ -160,7 +162,7 @@ export default function Dashboard() {
       </div>
 
       <div>
-        <h2 className="text-lg font-semibold mb-4">Recent Orders</h2>
+        <h2 className="text-lg font-semibold mb-4">{t.dashboard.recentOrders}</h2>
         <OrdersTable
           orders={mockOrders}
           onViewOrder={(id) => setSelectedOrderId(id)}

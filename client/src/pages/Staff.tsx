@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Plus, UserPlus } from "lucide-react";
+import { Search, UserPlus } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 // todo: remove mock functionality
 const mockStaff: Staff[] = [
@@ -57,6 +58,7 @@ const mockStaff: Staff[] = [
 ];
 
 export default function StaffPage() {
+  const { t } = useLanguage();
   const [staff, setStaff] = useState(mockStaff);
   const [searchQuery, setSearchQuery] = useState("");
   const [addStaffOpen, setAddStaffOpen] = useState(false);
@@ -117,33 +119,33 @@ export default function StaffPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold">Staff</h1>
-          <p className="text-muted-foreground">Manage your team and assign roles.</p>
+          <h1 className="text-2xl font-semibold">{t.staff.title}</h1>
+          <p className="text-muted-foreground">{t.staff.subtitle}</p>
         </div>
         <Dialog open={addStaffOpen} onOpenChange={setAddStaffOpen}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-staff">
-              <UserPlus className="h-4 w-4 mr-2" />
-              Add Staff
+              <UserPlus className="h-4 w-4 me-2" />
+              {t.staff.addStaff}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add New Staff Member</DialogTitle>
+              <DialogTitle>{t.staff.newStaff}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="staffName">Full Name</Label>
+                <Label htmlFor="staffName">{t.customers.fullName}</Label>
                 <Input
                   id="staffName"
-                  placeholder="Enter full name"
+                  placeholder={t.customers.fullName}
                   value={newStaff.name}
                   onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
                   data-testid="input-staff-name"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="staffEmail">Email Address</Label>
+                <Label htmlFor="staffEmail">{t.common.email}</Label>
                 <Input
                   id="staffEmail"
                   type="email"
@@ -154,27 +156,27 @@ export default function StaffPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="staffRole">Role</Label>
+                <Label htmlFor="staffRole">{t.staff.role}</Label>
                 <Select
                   value={newStaff.role}
                   onValueChange={(value: StaffRole) => setNewStaff({ ...newStaff, role: value })}
                 >
                   <SelectTrigger id="staffRole" data-testid="select-staff-role">
-                    <SelectValue placeholder="Select a role" />
+                    <SelectValue placeholder={t.staff.role} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="manager">Manager</SelectItem>
-                    <SelectItem value="staff">Staff</SelectItem>
+                    <SelectItem value="admin">{t.roles.admin}</SelectItem>
+                    <SelectItem value="manager">{t.roles.manager}</SelectItem>
+                    <SelectItem value="staff">{t.roles.staff}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button variant="outline" onClick={() => setAddStaffOpen(false)}>
-                  Cancel
+                  {t.common.cancel}
                 </Button>
                 <Button onClick={handleAddStaff} data-testid="button-submit-staff">
-                  Add Staff
+                  {t.staff.addStaff}
                 </Button>
               </div>
             </div>
@@ -183,12 +185,12 @@ export default function StaffPage() {
       </div>
 
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search staff..."
+          placeholder={t.staff.searchPlaceholder}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10"
+          className="ps-10"
           data-testid="input-search-staff"
         />
       </div>
@@ -201,19 +203,19 @@ export default function StaffPage() {
 
       {filteredStaff.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-muted-foreground">No staff members found matching your search.</p>
+          <p className="text-muted-foreground">{t.staff.noStaffFound}</p>
         </div>
       )}
 
       <Dialog open={editStaffOpen} onOpenChange={setEditStaffOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Staff Member</DialogTitle>
+            <DialogTitle>{t.staff.editStaff}</DialogTitle>
           </DialogHeader>
           {selectedStaff && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="editStaffName">Full Name</Label>
+                <Label htmlFor="editStaffName">{t.customers.fullName}</Label>
                 <Input
                   id="editStaffName"
                   value={selectedStaff.name}
@@ -224,7 +226,7 @@ export default function StaffPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="editStaffEmail">Email Address</Label>
+                <Label htmlFor="editStaffEmail">{t.common.email}</Label>
                 <Input
                   id="editStaffEmail"
                   type="email"
@@ -236,7 +238,7 @@ export default function StaffPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="editStaffRole">Role</Label>
+                <Label htmlFor="editStaffRole">{t.staff.role}</Label>
                 <Select
                   value={selectedStaff.role}
                   onValueChange={(value: StaffRole) =>
@@ -247,18 +249,18 @@ export default function StaffPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="manager">Manager</SelectItem>
-                    <SelectItem value="staff">Staff</SelectItem>
+                    <SelectItem value="admin">{t.roles.admin}</SelectItem>
+                    <SelectItem value="manager">{t.roles.manager}</SelectItem>
+                    <SelectItem value="staff">{t.roles.staff}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button variant="outline" onClick={() => setEditStaffOpen(false)}>
-                  Cancel
+                  {t.common.cancel}
                 </Button>
                 <Button onClick={handleSaveEdit} data-testid="button-save-staff">
-                  Save Changes
+                  {t.common.save}
                 </Button>
               </div>
             </div>

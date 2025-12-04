@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Plus } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 interface CreateOrderDialogProps {
   open?: boolean;
@@ -39,6 +40,7 @@ const mockCustomers = [
 ];
 
 export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderDialogProps) {
+  const { t } = useLanguage();
   const [selectedCustomer, setSelectedCustomer] = useState("");
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [isNewCustomer, setIsNewCustomer] = useState(false);
@@ -87,35 +89,35 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button data-testid="button-create-order">
-          <Plus className="h-4 w-4 mr-2" />
-          New Order
+          <Plus className="h-4 w-4 me-2" />
+          {t.orders.newOrder}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create New Order</DialogTitle>
+          <DialogTitle>{t.orders.createOrder}</DialogTitle>
         </DialogHeader>
         <div className="space-y-6 py-4">
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">Customer Information</h3>
+            <h3 className="text-sm font-semibold">{t.orders.customerInfo}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="customer">Select Customer</Label>
+                <Label htmlFor="customer">{t.orders.selectCustomer}</Label>
                 <Select value={selectedCustomer} onValueChange={handleCustomerChange}>
                   <SelectTrigger id="customer" data-testid="select-customer">
-                    <SelectValue placeholder="Select a customer" />
+                    <SelectValue placeholder={t.orders.selectCustomer} />
                   </SelectTrigger>
                   <SelectContent>
                     {mockCustomers.map((customer) => (
                       <SelectItem key={customer.id} value={customer.id}>
-                        {customer.name}
+                        {customer.id === "new" ? t.customers.newCustomer : customer.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
+                <Label htmlFor="phone">{t.common.phone}</Label>
                 <Input
                   id="phone"
                   placeholder="+966 5X XXX XXXX"
@@ -127,10 +129,10 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
             </div>
             {isNewCustomer && (
               <div className="space-y-2">
-                <Label htmlFor="newCustomerName">Customer Name</Label>
+                <Label htmlFor="newCustomerName">{t.customers.fullName}</Label>
                 <Input
                   id="newCustomerName"
-                  placeholder="Enter customer name"
+                  placeholder={t.customers.fullName}
                   value={newCustomerName}
                   onChange={(e) => setNewCustomerName(e.target.value)}
                   data-testid="input-new-customer-name"
@@ -140,7 +142,7 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">Select Services</h3>
+            <h3 className="text-sm font-semibold">{t.orders.selectServices}</h3>
             <div className="grid grid-cols-2 gap-3">
               {availableServices.map((service) => (
                 <div
@@ -165,10 +167,10 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold">Schedule</h3>
+            <h3 className="text-sm font-semibold">{t.orders.schedule}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="pickupDate">Pickup Date</Label>
+                <Label htmlFor="pickupDate">{t.orders.pickupDate}</Label>
                 <Input
                   id="pickupDate"
                   type="date"
@@ -178,7 +180,7 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="deliveryDate">Delivery Date</Label>
+                <Label htmlFor="deliveryDate">{t.orders.deliveryDate}</Label>
                 <Input
                   id="deliveryDate"
                   type="date"
@@ -191,10 +193,10 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes (Optional)</Label>
+            <Label htmlFor="notes">{t.common.notes} ({t.common.description})</Label>
             <Input
               id="notes"
-              placeholder="Any special instructions..."
+              placeholder={t.common.notes}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               data-testid="input-notes"
@@ -203,17 +205,17 @@ export function CreateOrderDialog({ open, onOpenChange, onSubmit }: CreateOrderD
 
           <div className="flex items-center justify-between pt-4 border-t">
             <div>
-              <p className="text-sm text-muted-foreground">Estimated Total</p>
+              <p className="text-sm text-muted-foreground">{t.orders.estimatedTotal}</p>
               <p className="text-2xl font-bold" data-testid="text-order-total">
                 ${calculateTotal().toFixed(2)}
               </p>
             </div>
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => onOpenChange?.(false)} data-testid="button-cancel-order">
-                Cancel
+                {t.common.cancel}
               </Button>
               <Button onClick={handleSubmit} disabled={selectedServices.length === 0} data-testid="button-submit-order">
-                Create Order
+                {t.orders.createOrder}
               </Button>
             </div>
           </div>

@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/lib/i18n";
 
 export interface Order {
   id: string;
@@ -27,19 +28,21 @@ interface OrdersTableProps {
 }
 
 export function OrdersTable({ orders, onViewOrder, onUpdateStatus }: OrdersTableProps) {
+  const { t } = useLanguage();
+  
   return (
     <div className="rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Order ID</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Customer</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Services</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Amount</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Status</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Payment</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Delivery Date</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide text-right">Actions</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.orderId}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.customer}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.services}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.amount}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.status}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.paymentStatus}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.deliveryDate}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide text-end">{t.common.actions}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -62,7 +65,7 @@ export function OrdersTable({ orders, onViewOrder, onUpdateStatus }: OrdersTable
                 <StatusBadge status={order.paymentStatus} type="payment" />
               </TableCell>
               <TableCell className="text-muted-foreground">{order.deliveryDate}</TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 <div className="flex items-center justify-end gap-1">
                   <Button
                     variant="ghost"
@@ -80,13 +83,13 @@ export function OrdersTable({ orders, onViewOrder, onUpdateStatus }: OrdersTable
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onUpdateStatus?.(order.id, "in_progress")}>
-                        Mark In Progress
+                        {t.orders.markInProgress}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onUpdateStatus?.(order.id, "ready")}>
-                        Mark Ready
+                        {t.orders.markReady}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onUpdateStatus?.(order.id, "delivered")}>
-                        Mark Delivered
+                        {t.orders.markDelivered}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useLanguage } from "@/lib/i18n";
 
 interface RevenueData {
   date: string;
@@ -8,14 +9,15 @@ interface RevenueData {
 
 interface RevenueChartProps {
   data: RevenueData[];
-  title?: string;
 }
 
-export function RevenueChart({ data, title = "Revenue Overview" }: RevenueChartProps) {
+export function RevenueChart({ data }: RevenueChartProps) {
+  const { t, isRTL } = useLanguage();
+  
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle className="text-lg">{t.dashboard.revenueOverview}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
@@ -34,6 +36,7 @@ export function RevenueChart({ data, title = "Revenue Overview" }: RevenueChartP
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
+                reversed={isRTL}
               />
               <YAxis
                 stroke="hsl(var(--muted-foreground))"
@@ -41,6 +44,7 @@ export function RevenueChart({ data, title = "Revenue Overview" }: RevenueChartP
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value) => `$${value}`}
+                orientation={isRTL ? "right" : "left"}
               />
               <Tooltip
                 contentStyle={{
@@ -49,7 +53,7 @@ export function RevenueChart({ data, title = "Revenue Overview" }: RevenueChartP
                   borderRadius: "8px",
                   fontSize: "12px",
                 }}
-                formatter={(value: number) => [`$${value}`, "Revenue"]}
+                formatter={(value: number) => [`$${value}`, t.dashboard.revenue]}
               />
               <Area
                 type="monotone"

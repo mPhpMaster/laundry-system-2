@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, Shirt, Sparkles, Wind, Droplets, Scissors, Package } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 // todo: remove mock functionality
 const mockServices: Service[] = [
@@ -66,6 +67,7 @@ const mockServices: Service[] = [
 ];
 
 export default function Services() {
+  const { t } = useLanguage();
   const [services, setServices] = useState(mockServices);
   const [editServiceOpen, setEditServiceOpen] = useState(false);
   const [addServiceOpen, setAddServiceOpen] = useState(false);
@@ -123,36 +125,36 @@ export default function Services() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold">Services</h1>
-          <p className="text-muted-foreground">Manage your laundry services and pricing.</p>
+          <h1 className="text-2xl font-semibold">{t.services.title}</h1>
+          <p className="text-muted-foreground">{t.services.subtitle}</p>
         </div>
         <Dialog open={addServiceOpen} onOpenChange={setAddServiceOpen}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-service">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Service
+              <Plus className="h-4 w-4 me-2" />
+              {t.services.addService}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add New Service</DialogTitle>
+              <DialogTitle>{t.services.newService}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="serviceName">Service Name</Label>
+                <Label htmlFor="serviceName">{t.services.serviceName}</Label>
                 <Input
                   id="serviceName"
-                  placeholder="e.g., Premium Wash"
+                  placeholder={t.services.serviceName}
                   value={newService.name}
                   onChange={(e) => setNewService({ ...newService, name: e.target.value })}
                   data-testid="input-service-name"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="serviceDescription">Description</Label>
+                <Label htmlFor="serviceDescription">{t.common.description}</Label>
                 <Input
                   id="serviceDescription"
-                  placeholder="Brief description of the service"
+                  placeholder={t.common.description}
                   value={newService.description}
                   onChange={(e) => setNewService({ ...newService, description: e.target.value })}
                   data-testid="input-service-description"
@@ -160,7 +162,7 @@ export default function Services() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="servicePrice">Base Price ($)</Label>
+                  <Label htmlFor="servicePrice">{t.services.basePrice} ($)</Label>
                   <Input
                     id="servicePrice"
                     type="number"
@@ -171,10 +173,10 @@ export default function Services() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="serviceTime">Estimated Time</Label>
+                  <Label htmlFor="serviceTime">{t.services.estimatedTime}</Label>
                   <Input
                     id="serviceTime"
-                    placeholder="e.g., 24-48 hours"
+                    placeholder={t.services.estimatedTime}
                     value={newService.estimatedTime}
                     onChange={(e) => setNewService({ ...newService, estimatedTime: e.target.value })}
                     data-testid="input-service-time"
@@ -182,7 +184,7 @@ export default function Services() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <Label htmlFor="serviceActive">Active Service</Label>
+                <Label htmlFor="serviceActive">{t.services.activeService}</Label>
                 <Switch
                   id="serviceActive"
                   checked={newService.isActive}
@@ -192,10 +194,10 @@ export default function Services() {
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button variant="outline" onClick={() => setAddServiceOpen(false)}>
-                  Cancel
+                  {t.common.cancel}
                 </Button>
                 <Button onClick={handleAddService} data-testid="button-submit-service">
-                  Add Service
+                  {t.services.addService}
                 </Button>
               </div>
             </div>
@@ -216,12 +218,12 @@ export default function Services() {
       <Dialog open={editServiceOpen} onOpenChange={setEditServiceOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Service</DialogTitle>
+            <DialogTitle>{t.services.editService}</DialogTitle>
           </DialogHeader>
           {selectedService && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="editName">Service Name</Label>
+                <Label htmlFor="editName">{t.services.serviceName}</Label>
                 <Input
                   id="editName"
                   value={selectedService.name}
@@ -232,7 +234,7 @@ export default function Services() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="editDescription">Description</Label>
+                <Label htmlFor="editDescription">{t.common.description}</Label>
                 <Input
                   id="editDescription"
                   value={selectedService.description}
@@ -244,7 +246,7 @@ export default function Services() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="editPrice">Base Price ($)</Label>
+                  <Label htmlFor="editPrice">{t.services.basePrice} ($)</Label>
                   <Input
                     id="editPrice"
                     type="number"
@@ -259,7 +261,7 @@ export default function Services() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="editTime">Estimated Time</Label>
+                  <Label htmlFor="editTime">{t.services.estimatedTime}</Label>
                   <Input
                     id="editTime"
                     value={selectedService.estimatedTime}
@@ -271,7 +273,7 @@ export default function Services() {
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <Label htmlFor="editActive">Active Service</Label>
+                <Label htmlFor="editActive">{t.services.activeService}</Label>
                 <Switch
                   id="editActive"
                   checked={selectedService.isActive}
@@ -283,10 +285,10 @@ export default function Services() {
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button variant="outline" onClick={() => setEditServiceOpen(false)}>
-                  Cancel
+                  {t.common.cancel}
                 </Button>
                 <Button onClick={handleSaveEdit} data-testid="button-save-service">
-                  Save Changes
+                  {t.common.save}
                 </Button>
               </div>
             </div>

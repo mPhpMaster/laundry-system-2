@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/lib/i18n";
 
 export type StaffRole = "admin" | "manager" | "staff";
 
@@ -37,33 +38,35 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-const roleConfig: Record<StaffRole, { label: string; className: string }> = {
-  admin: {
-    label: "Admin",
-    className: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-  },
-  manager: {
-    label: "Manager",
-    className: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  },
-  staff: {
-    label: "Staff",
-    className: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
-  },
+const roleStyles: Record<StaffRole, string> = {
+  admin: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+  manager: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+  staff: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
 };
 
 export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
+  const { t } = useLanguage();
+  
+  const getRoleLabel = (role: StaffRole) => {
+    const labels: Record<StaffRole, string> = {
+      admin: t.roles.admin,
+      manager: t.roles.manager,
+      staff: t.roles.staff,
+    };
+    return labels[role];
+  };
+
   return (
     <div className="rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Staff Member</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Role</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Status</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Active Orders</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Completed Today</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide text-right">Actions</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.nav.staff}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.staff.role}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.status}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.staff.activeOrders}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.staff.completedToday}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide text-end">{t.common.actions}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -78,7 +81,7 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
                       </AvatarFallback>
                     </Avatar>
                     <span
-                      className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background ${
+                      className={`absolute bottom-0 end-0 h-3 w-3 rounded-full border-2 border-background ${
                         member.isOnline ? "bg-status-online" : "bg-status-offline"
                       }`}
                     />
@@ -92,8 +95,8 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant="secondary" className={roleConfig[member.role].className}>
-                  {roleConfig[member.role].label}
+                <Badge variant="secondary" className={roleStyles[member.role]}>
+                  {getRoleLabel(member.role)}
                 </Badge>
               </TableCell>
               <TableCell>
@@ -101,12 +104,12 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
                   ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                   : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
                 }>
-                  {member.isOnline ? "Online" : "Offline"}
+                  {member.isOnline ? t.common.online : t.common.offline}
                 </Badge>
               </TableCell>
               <TableCell className="font-medium">{member.activeOrders}</TableCell>
               <TableCell className="font-medium">{member.completedToday}</TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 <div className="flex items-center justify-end gap-1">
                   <Button
                     variant="ghost"
@@ -124,10 +127,10 @@ export function StaffTable({ staff, onEdit, onDeactivate }: StaffTableProps) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onEdit?.(member.id)}>
-                        Edit Details
+                        {t.staff.editStaff}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onDeactivate?.(member.id)}>
-                        Deactivate Account
+                        {t.staff.deactivate}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

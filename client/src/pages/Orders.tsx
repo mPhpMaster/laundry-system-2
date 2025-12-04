@@ -3,10 +3,9 @@ import { OrdersTable, Order } from "@/components/OrdersTable";
 import { OrderDetail } from "@/components/OrderDetail";
 import { CreateOrderDialog } from "@/components/CreateOrderDialog";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, Filter } from "lucide-react";
-import { OrderStatus } from "@/components/StatusBadge";
+import { useLanguage } from "@/lib/i18n";
 
 // todo: remove mock functionality
 const mockOrders: Order[] = [
@@ -80,6 +79,7 @@ const mockOrderDetail = {
 };
 
 export default function Orders() {
+  const { t } = useLanguage();
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [createOrderOpen, setCreateOrderOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -108,20 +108,20 @@ export default function Orders() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold">Orders</h1>
-          <p className="text-muted-foreground">Manage and track all laundry orders.</p>
+          <h1 className="text-2xl font-semibold">{t.orders.title}</h1>
+          <p className="text-muted-foreground">{t.orders.subtitle}</p>
         </div>
         <CreateOrderDialog open={createOrderOpen} onOpenChange={setCreateOrderOpen} />
       </div>
 
       <div className="flex items-center gap-4 flex-wrap">
         <div className="relative flex-1 min-w-[250px] max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search orders by ID or customer..."
+            placeholder={t.orders.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="ps-10"
             data-testid="input-search-orders"
           />
         </div>
@@ -129,14 +129,14 @@ export default function Orders() {
           <Filter className="h-4 w-4 text-muted-foreground" />
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[160px]" data-testid="select-status-filter">
-              <SelectValue placeholder="Filter by status" />
+              <SelectValue placeholder={t.orders.filterByStatus} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="received">Received</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="ready">Ready</SelectItem>
-              <SelectItem value="delivered">Delivered</SelectItem>
+              <SelectItem value="all">{t.orders.allStatus}</SelectItem>
+              <SelectItem value="received">{t.orderStatus.received}</SelectItem>
+              <SelectItem value="in_progress">{t.orderStatus.inProgress}</SelectItem>
+              <SelectItem value="ready">{t.orderStatus.ready}</SelectItem>
+              <SelectItem value="delivered">{t.orderStatus.delivered}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -150,7 +150,7 @@ export default function Orders() {
 
       {filteredOrders.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-muted-foreground">No orders found matching your criteria.</p>
+          <p className="text-muted-foreground">{t.orders.noOrdersFound}</p>
         </div>
       )}
     </div>

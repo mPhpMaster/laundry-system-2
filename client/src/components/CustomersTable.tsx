@@ -2,6 +2,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Eye, Phone, Mail } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 export interface Customer {
   id: string;
@@ -28,17 +29,19 @@ function getInitials(name: string): string {
 }
 
 export function CustomersTable({ customers, onViewCustomer }: CustomersTableProps) {
+  const { t } = useLanguage();
+  
   return (
     <div className="rounded-md border">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Customer</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Contact</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Total Orders</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Total Spent</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide">Last Visit</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide text-right">Actions</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.orders.customer}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.common.phone}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.customers.totalOrders}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.customers.totalSpent}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide">{t.customers.lastVisit}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide text-end">{t.common.actions}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -71,7 +74,7 @@ export function CustomersTable({ customers, onViewCustomer }: CustomersTableProp
               <TableCell className="font-medium">{customer.totalOrders}</TableCell>
               <TableCell className="font-medium">${customer.totalSpent.toFixed(2)}</TableCell>
               <TableCell className="text-muted-foreground">{customer.lastVisit}</TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 <Button
                   variant="ghost"
                   size="icon"

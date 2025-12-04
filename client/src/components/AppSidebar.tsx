@@ -28,21 +28,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-
-const mainNavItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Orders", url: "/orders", icon: ShoppingBag },
-  { title: "Customers", url: "/customers", icon: Users },
-  { title: "Services", url: "/services", icon: Sparkles },
-  { title: "Staff", url: "/staff", icon: UserCircle },
-];
-
-const settingsNavItems = [
-  { title: "Settings", url: "/settings", icon: Settings },
-];
+import { useLanguage } from "@/lib/i18n";
 
 export function AppSidebar() {
   const [location] = useLocation();
+  const { t } = useLanguage();
+
+  const mainNavItems = [
+    { title: t.nav.dashboard, url: "/", icon: LayoutDashboard },
+    { title: t.nav.orders, url: "/orders", icon: ShoppingBag },
+    { title: t.nav.customers, url: "/customers", icon: Users },
+    { title: t.nav.services, url: "/services", icon: Sparkles },
+    { title: t.nav.staff, url: "/staff", icon: UserCircle },
+  ];
+
+  const settingsNavItems = [
+    { title: t.nav.settings, url: "/settings", icon: Settings },
+  ];
 
   return (
     <Sidebar>
@@ -53,8 +55,8 @@ export function AppSidebar() {
               <Sparkles className="h-5 w-5 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="font-semibold text-lg">LaundryPro</h1>
-              <p className="text-xs text-muted-foreground">Management System</p>
+              <h1 className="font-semibold text-lg">{t.app.name}</h1>
+              <p className="text-xs text-muted-foreground">{t.app.tagline}</p>
             </div>
           </div>
         </Link>
@@ -62,15 +64,15 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>{t.nav.mainMenu}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNavItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton
                     asChild
                     isActive={location === item.url}
-                    data-testid={`link-nav-${item.title.toLowerCase()}`}
+                    data-testid={`link-nav-${item.url.replace('/', '') || 'dashboard'}`}
                   >
                     <Link href={item.url}>
                       <item.icon className="h-4 w-4" />
@@ -84,15 +86,15 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>System</SidebarGroupLabel>
+          <SidebarGroupLabel>{t.nav.system}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {settingsNavItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton
                     asChild
                     isActive={location === item.url}
-                    data-testid={`link-nav-${item.title.toLowerCase()}`}
+                    data-testid={`link-nav-${item.url.replace('/', '')}`}
                   >
                     <Link href={item.url}>
                       <item.icon className="h-4 w-4" />
@@ -115,24 +117,24 @@ export function AppSidebar() {
                   MA
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1 text-left">
+              <div className="flex-1 text-start">
                 <p className="text-sm font-medium">Mohammed Ahmed</p>
-                <p className="text-xs text-muted-foreground">Admin</p>
+                <p className="text-xs text-muted-foreground">{t.roles.admin}</p>
               </div>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
             <DropdownMenuItem data-testid="menu-item-profile">
-              <UserCircle className="h-4 w-4 mr-2" />
-              Profile
+              <UserCircle className="h-4 w-4 me-2" />
+              {t.app.profile}
             </DropdownMenuItem>
             <DropdownMenuItem data-testid="menu-item-settings">
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
+              <Settings className="h-4 w-4 me-2" />
+              {t.nav.settings}
             </DropdownMenuItem>
             <DropdownMenuItem className="text-destructive" data-testid="menu-item-logout">
-              <LogOut className="h-4 w-4 mr-2" />
-              Logout
+              <LogOut className="h-4 w-4 me-2" />
+              {t.app.logout}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

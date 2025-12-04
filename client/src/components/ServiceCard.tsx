@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Pencil, Clock, LucideIcon } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 export interface Service {
   id: string;
@@ -19,6 +20,7 @@ interface ServiceCardProps {
 }
 
 export function ServiceCard({ service, onEdit }: ServiceCardProps) {
+  const { t } = useLanguage();
   const Icon = service.icon;
   
   return (
@@ -41,7 +43,7 @@ export function ServiceCard({ service, onEdit }: ServiceCardProps) {
             : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
           }
         >
-          {service.isActive ? "Active" : "Inactive"}
+          {service.isActive ? t.common.active : t.common.inactive}
         </Badge>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -62,8 +64,8 @@ export function ServiceCard({ service, onEdit }: ServiceCardProps) {
             onClick={() => onEdit?.(service.id)}
             data-testid={`button-edit-service-${service.id}`}
           >
-            <Pencil className="h-4 w-4 mr-2" />
-            Edit
+            <Pencil className="h-4 w-4 me-2" />
+            {t.common.edit}
           </Button>
         </div>
       </CardContent>

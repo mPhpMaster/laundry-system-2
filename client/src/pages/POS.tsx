@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Service, Customer } from "@shared/schema";
 import {
   Search,
   User,
@@ -16,7 +19,6 @@ import {
   Trash2,
   CreditCard,
   Banknote,
-  Printer,
   RotateCcw,
   ShoppingCart,
   Sparkles,
@@ -27,6 +29,7 @@ import {
   BedDouble,
   Layers,
   Briefcase,
+  Loader2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,36 +40,16 @@ interface CartItem {
   quantity: number;
 }
 
-interface Customer {
-  id: string;
-  name: string;
-  phone: string;
-}
-
-interface Service {
-  id: string;
-  name: string;
-  price: number;
-  icon: LucideIcon;
-}
-
-// todo: remove mock functionality
-const mockServices: Service[] = [
-  { id: "wash-fold", name: "Wash & Fold", price: 15, icon: WashingMachine },
-  { id: "dry-clean", name: "Dry Cleaning", price: 25, icon: Shirt },
-  { id: "ironing", name: "Ironing", price: 8, icon: Layers },
-  { id: "stain-removal", name: "Stain Removal", price: 12, icon: Droplets },
-  { id: "express-wash", name: "Express Wash", price: 20, icon: Zap },
-  { id: "bedding", name: "Bedding & Linens", price: 30, icon: BedDouble },
-  { id: "curtains", name: "Curtains", price: 35, icon: Layers },
-  { id: "leather", name: "Leather Care", price: 40, icon: Briefcase },
-];
-
-const mockCustomers: Customer[] = [
-  { id: "1", name: "Ahmed Hassan", phone: "+966 50 123 4567" },
-  { id: "2", name: "Sara Mohammed", phone: "+966 55 987 6543" },
-  { id: "3", name: "Omar Ali", phone: "+966 54 456 7890" },
-];
+const iconMap: Record<string, LucideIcon> = {
+  WashingMachine,
+  Shirt,
+  Layers,
+  Droplets,
+  Zap,
+  BedDouble,
+  Briefcase,
+  Sparkles,
+};
 
 function getInitials(name: string): string {
   return name
@@ -86,7 +69,50 @@ export default function POS() {
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card">("cash");
   const [showCustomerSearch, setShowCustomerSearch] = useState(false);
 
-  const addToCart = (service: typeof mockServices[0]) => {
+  const { data: services = [], isLoading: servicesLoading } = useQuery<Service[]>({
+    queryKey: ['/api/services', { active: 'true' }],
+  });
+
+  const { data: customers = [], isLoading: customersLoading } = useQuery<Customer[]>({
+    queryKey: ['/api/customers', { search: customerSearch }],
+    enabled: customerSearch.length > 0,
+  });
+
+  const createOrderMutation = useMutation({
+    mutationFn: async (orderData: {
+      customerId: string;
+      paymentMethod: string;
+      items: Array<{
+        serviceId: string;
+        serviceName: string;
+        quantity: number;
+        unitPrice: string;
+        totalPrice: string;
+      }>;
+    }) => {
+      const response = await apiRequest('POST', '/api/orders', orderData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
+      toast({
+        title: t.pos.orderCompleted,
+        description: `${t.common.total}: $${total.toFixed(2)}`,
+      });
+      clearCart();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create order",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const addToCart = (service: Service) => {
+    const price = parseFloat(service.price);
     setCart((prev) => {
       const existing = prev.find((item) => item.id === service.id);
       if (existing) {
@@ -94,7 +120,7 @@ export default function POS() {
           item.id === service.id ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
-      return [...prev, { id: service.id, name: service.name, price: service.price, quantity: 1 }];
+      return [...prev, { id: service.id, name: service.name, price, quantity: 1 }];
     });
     toast({
       title: t.pos.itemAdded,
@@ -119,6 +145,7 @@ export default function POS() {
   const clearCart = () => {
     setCart([]);
     setSelectedCustomer(null);
+    setPaymentMethod("cash");
   };
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -126,20 +153,25 @@ export default function POS() {
   const total = subtotal + tax;
 
   const handleCompleteOrder = () => {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || !selectedCustomer) return;
     
-    toast({
-      title: t.pos.orderCompleted,
-      description: `${t.common.total}: $${total.toFixed(2)}`,
+    createOrderMutation.mutate({
+      customerId: selectedCustomer.id,
+      paymentMethod,
+      items: cart.map((item) => ({
+        serviceId: item.id,
+        serviceName: item.name,
+        quantity: item.quantity,
+        unitPrice: item.price.toFixed(2),
+        totalPrice: (item.price * item.quantity).toFixed(2),
+      })),
     });
-    
-    clearCart();
   };
 
-  const filteredCustomers = mockCustomers.filter(
+  const filteredCustomers = customers.filter(
     (c) =>
       c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-      c.phone.includes(customerSearch)
+      (c.phone && c.phone.includes(customerSearch))
   );
 
   return (
@@ -161,29 +193,35 @@ export default function POS() {
             <CardHeader className="pb-3">
               <div className={`flex items-center justify-between gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
                 <CardTitle className="text-lg">{t.pos.addItems}</CardTitle>
-                <Badge variant="outline">{mockServices.length} {t.orders.services}</Badge>
+                <Badge variant="outline">{services.length} {t.orders.services}</Badge>
               </div>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto">
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {mockServices.map((service) => {
-                  const ServiceIcon = service.icon;
-                  return (
-                    <button
-                      key={service.id}
-                      onClick={() => addToCart(service)}
-                      className={`p-4 rounded-lg border bg-card hover-elevate active-elevate-2 transition-all text-center ${isRTL ? 'text-right' : 'text-left'}`}
-                      data-testid={`button-service-${service.id}`}
-                    >
-                      <div className="mb-2 flex justify-center">
-                        <ServiceIcon className="h-8 w-8 text-primary" />
-                      </div>
-                      <p className="font-medium text-sm mb-1">{service.name}</p>
-                      <p className="text-primary font-bold" dir="ltr">${service.price}</p>
-                    </button>
-                  );
-                })}
-              </div>
+              {servicesLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {services.map((service) => {
+                    const ServiceIcon = iconMap[service.icon] || Shirt;
+                    return (
+                      <button
+                        key={service.id}
+                        onClick={() => addToCart(service)}
+                        className={`p-4 rounded-lg border bg-card hover-elevate active-elevate-2 transition-all text-center ${isRTL ? 'text-right' : 'text-left'}`}
+                        data-testid={`button-service-${service.id}`}
+                      >
+                        <div className="mb-2 flex justify-center">
+                          <ServiceIcon className="h-8 w-8 text-primary" />
+                        </div>
+                        <p className="font-medium text-sm mb-1">{service.name}</p>
+                        <p className="text-primary font-bold" dir="ltr">${parseFloat(service.price).toFixed(2)}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -239,29 +277,34 @@ export default function POS() {
                   </div>
                   {showCustomerSearch && customerSearch && (
                     <div className="border rounded-lg overflow-hidden">
-                      {filteredCustomers.map((customer) => (
-                        <button
-                          key={customer.id}
-                          onClick={() => {
-                            setSelectedCustomer(customer);
-                            setCustomerSearch("");
-                            setShowCustomerSearch(false);
-                          }}
-                          className={`w-full p-3 hover-elevate flex items-center gap-3 border-b last:border-0 ${isRTL ? 'flex-row-reverse text-right' : 'text-left'}`}
-                          data-testid={`button-select-customer-${customer.id}`}
-                        >
-                          <Avatar className="h-8 w-8">
-                            <AvatarFallback className="bg-muted text-xs">
-                              {getInitials(customer.name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium text-sm">{customer.name}</p>
-                            <p className="text-xs text-muted-foreground" dir="ltr">{customer.phone}</p>
-                          </div>
-                        </button>
-                      ))}
-                      {filteredCustomers.length === 0 && (
+                      {customersLoading ? (
+                        <div className="p-3 flex justify-center">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        </div>
+                      ) : filteredCustomers.length > 0 ? (
+                        filteredCustomers.map((customer) => (
+                          <button
+                            key={customer.id}
+                            onClick={() => {
+                              setSelectedCustomer(customer);
+                              setCustomerSearch("");
+                              setShowCustomerSearch(false);
+                            }}
+                            className={`w-full p-3 hover-elevate flex items-center gap-3 border-b last:border-0 ${isRTL ? 'flex-row-reverse text-right' : 'text-left'}`}
+                            data-testid={`button-select-customer-${customer.id}`}
+                          >
+                            <Avatar className="h-8 w-8">
+                              <AvatarFallback className="bg-muted text-xs">
+                                {getInitials(customer.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium text-sm">{customer.name}</p>
+                              <p className="text-xs text-muted-foreground" dir="ltr">{customer.phone}</p>
+                            </div>
+                          </button>
+                        ))
+                      ) : (
                         <p className={`p-3 text-sm text-muted-foreground ${isRTL ? 'text-right' : 'text-left'}`}>
                           {t.common.noResults}
                         </p>
@@ -272,7 +315,17 @@ export default function POS() {
                     variant="outline"
                     className="w-full"
                     onClick={() => {
-                      setSelectedCustomer({ id: "walk-in", name: t.pos.walkInCustomer, phone: "" });
+                      setSelectedCustomer({ 
+                        id: "walk-in", 
+                        name: t.pos.walkInCustomer, 
+                        phone: "",
+                        email: null,
+                        address: null,
+                        notes: null,
+                        totalOrders: 0,
+                        totalSpent: "0",
+                        createdAt: new Date(),
+                      });
                       setShowCustomerSearch(false);
                     }}
                     data-testid="button-walk-in"
@@ -318,7 +371,7 @@ export default function POS() {
                           <div className={`flex-1 min-w-0 ${isRTL ? 'text-right' : 'text-left'}`}>
                             <p className="font-medium text-sm truncate">{item.name}</p>
                             <p className="text-sm text-muted-foreground" dir="ltr">
-                              ${item.price} × {item.quantity}
+                              ${item.price.toFixed(2)} x {item.quantity}
                             </p>
                           </div>
                           <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
@@ -367,33 +420,26 @@ export default function POS() {
                       <span dir="ltr">${subtotal.toFixed(2)}</span>
                     </div>
                     <div className={`flex justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
-                      <span className="text-muted-foreground">{t.pos.tax}</span>
+                      <span className="text-muted-foreground">{t.pos.tax} (15%)</span>
                       <span dir="ltr">${tax.toFixed(2)}</span>
                     </div>
-                    <Separator />
-                    <div className={`flex justify-between text-lg font-bold ${isRTL ? 'flex-row-reverse' : ''}`}>
-                      <span>{t.pos.grandTotal}</span>
-                      <span dir="ltr" data-testid="text-grand-total">${total.toFixed(2)}</span>
+                    <div className={`flex justify-between font-bold text-base pt-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                      <span>{t.common.total}</span>
+                      <span dir="ltr">${total.toFixed(2)}</span>
                     </div>
                   </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
 
-          {cart.length > 0 && (
-            <Card>
-              <CardContent className="pt-4">
-                <div className="space-y-4">
-                  <div>
-                    <p className={`text-sm font-medium mb-2 ${isRTL ? 'text-right' : 'text-left'}`}>
+                  <Separator className="my-4" />
+
+                  <div className="space-y-3">
+                    <p className={`text-sm font-medium ${isRTL ? 'text-right' : 'text-left'}`}>
                       {t.pos.paymentMethod}
                     </p>
-                    <div className={`grid grid-cols-2 gap-2`}>
+                    <div className={`grid grid-cols-2 gap-2 ${isRTL ? 'direction-rtl' : ''}`}>
                       <Button
                         variant={paymentMethod === "cash" ? "default" : "outline"}
                         onClick={() => setPaymentMethod("cash")}
-                        className="h-12"
+                        className="w-full"
                         data-testid="button-payment-cash"
                       >
                         <Banknote className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
@@ -402,7 +448,7 @@ export default function POS() {
                       <Button
                         variant={paymentMethod === "card" ? "default" : "outline"}
                         onClick={() => setPaymentMethod("card")}
-                        className="h-12"
+                        className="w-full"
                         data-testid="button-payment-card"
                       >
                         <CreditCard className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
@@ -411,27 +457,23 @@ export default function POS() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => console.log("Print receipt")}
-                      data-testid="button-print-receipt"
-                    >
-                      <Printer className={`h-4 w-4 ${isRTL ? 'ms-2' : 'me-2'}`} />
-                      {t.pos.printReceipt}
-                    </Button>
-                    <Button
-                      onClick={handleCompleteOrder}
-                      disabled={cart.length === 0}
-                      data-testid="button-complete-order"
-                    >
-                      {t.pos.completeOrder}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+                  <Button
+                    className="w-full mt-4"
+                    size="lg"
+                    onClick={handleCompleteOrder}
+                    disabled={cart.length === 0 || !selectedCustomer || createOrderMutation.isPending}
+                    data-testid="button-complete-order"
+                  >
+                    {createOrderMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      t.pos.completeOrder
+                    )}
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
